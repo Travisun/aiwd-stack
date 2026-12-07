@@ -32,13 +32,32 @@ Cloudflare（SSL + CDN + DNS）
 - Nginx 缓存纪律：`/_next/static/` immutable 1 年；HTML 不缓存（动态渲染）。
 - 静态嵌入资源（public/ 内第三方引用脚本）rsync 不可漏传。
 
-## 4. 发布前四件套（全绿方可部署）
+## 4. 本地构建的预渲染污染防线（2026-12-07 事故级教训）
+
+> 发版模式为「本地 `next build` → rsync `.next/` → 服务器 `next start`」时，**构建机就是所有静态产物的内容事实源**。Next App Router 默认会把「看起来无动态依赖」的 GET 路由（含 route handler 与 `sitemap.ts`/`robots.ts` 元路由）在**构建期执行一次**并把输出固化进产物——服务器运行期只是复读这份快照，路由函数不再执行。
+
+**事故实录**：本地构建时 `.env` 是开发值（`APP_URL=http://localhost:3200`）+ 本地开发库可连 → `/sitemap.xml`、`/robots.txt` 被预渲染固化 → rsync 上线后，线上 sitemap 全量 localhost 且携带本地库 355 条报告 URL；而 feed.xml/llms.txt 因实现细节未被静态优化、运行时渲染读服务器 env，一直正确——「部分文件错、部分文件对」正是逐路由静态优化判定的典型指纹。
+
+**防线规则（新项目必须全部落实）**：
+
+1. **env / DB 依赖的路由必须 `export const dynamic = "force-dynamic"`**——robots、sitemap、feed、报告分块等一切读取 `config.appUrl` 或查库的元路由无一例外；路由自带 `s-maxage` 边缘缓存，动态渲染成本可忽略。
+2. **仓库必须提交 `.env.production`**（`next build` 读取、覆盖 `.env` 开发值；仅含 `APP_URL=https://<正式域名>` 等无机密项）——即使未来某路由被意外静态优化，内联的也是正式域名而非 localhost。
+3. **发版前产物审计**（四件套之外追加）：
+   ```bash
+   # 预渲染清单核对：不应出现 env/DB 依赖的路由（_global-error 等框架页除外）
+   cat .next/prerender-manifest.json | python3 -c "import json,sys; print(list(json.load(sys.stdin)['routes']))"
+   # 运行时 bundle 无 localhost 残留（.map 命中注释文字可忽略，.js 命中即污染）
+   grep -rln "localhost" .next/server --include="*.js" | grep -v ".map"
+   ```
+4. **rsync 白名单纪律**：只同步 `.next/` + `public/`；`.env` / 数据库 / 服务器配置永远不进同步面（本项目事故排查时曾引发"是否破坏了服务器 .env"的误担心——白名单本身就是安全边界）。
+
+## 5. 发布前四件套（全绿方可部署）
 
 ```bash
 pnpm lint && pnpm tsc --noEmit && pnpm test && pnpm build
 ```
 
-## 5. 版本化发版（四步，tag 即审计日志）
+## 6. 版本化发版（四步，tag 即审计日志）
 
 1. 版本询问：semver 候选 2-3 个请用户选。
 2. 打 annotated tag。
@@ -47,7 +66,7 @@ pnpm lint && pnpm tsc --noEmit && pnpm test && pnpm build
 
 `APP_VERSION` 唯一事实源 = git tag（`git describe --tags --always`），注入构建产物展示。
 
-## 6. 健康探针与运维
+## 7. 健康探针与运维
 
 - 探针：`curl http://127.0.0.1:<port>/api/health` → `{"status":"ok","checks":{"db":"ok"}}`。
 - 部署脚本内置健康检查循环（如 12 次 × 5s），失败即 exit 1。

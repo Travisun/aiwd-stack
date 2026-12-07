@@ -8,6 +8,7 @@
 - [ ] `pnpm tsc --noEmit` 绿
 - [ ] `pnpm test` 绿（评分/解析器改动有对应用例）
 - [ ] `pnpm build` 绿
+- [ ] 构建产物审计（docs/08 §4）：prerender-manifest 无 env/DB 依赖路由被静态化；运行时 bundle（.js 非 .map）无 localhost 残留；`.env.production` 已按正式域名配置
 
 ## 2. 红线回评（AGENTS.md 红线 8）
 
