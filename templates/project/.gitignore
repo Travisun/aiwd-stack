@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# next
+.next/
+.next-*/
+out/
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# env
+.env
+.env.local
+.env.server
+
+# agent worktrees & tool state
+.worktrees/
+.zcode/
+.storage/
+
+# misc
+*.log
+.DS_Store

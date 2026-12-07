@@ -1,0 +1,6 @@
+# 无 workspace 包的单仓配置：仅承载 pnpm 构建脚本批准
+# （pnpm 默认忽略依赖 postinstall，native 二进制须显式批准）
+allowBuilds:
+  esbuild: true
+  "@tailwindcss/oxide": true
+  unrs-resolver: true

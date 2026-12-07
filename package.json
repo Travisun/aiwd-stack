@@ -1,0 +1,15 @@
+{
+  "name": "aiwd-stack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Web Application Development Stack — full-stack development paradigm, scaffold templates and audit tooling",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "audit:seo-geo": "node scripts/audit-seo-geo.mjs",
+    "audit:ui": "node scripts/audit-ui-apple.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}

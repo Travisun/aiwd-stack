@@ -1,0 +1,22 @@
+# dev 形态：仅 PostgreSQL（回环端口）。应用本地 pnpm dev 直跑。
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: __PROJECT_NAME__-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: devpassword
+      POSTGRES_DB: app_db
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  pgdata-dev:

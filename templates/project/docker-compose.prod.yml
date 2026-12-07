@@ -1,0 +1,63 @@
+# 自包含生产形态：内置 postgres + migrate one-shot + app（回环绑定）。
+# 适用于「单机全家桶」部署；宿主机已有 PG 的形态用 docker-compose.server.yml。
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: __PROJECT_NAME__-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: app_db
+    volumes:
+      - pgdata-prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+    container_name: __PROJECT_NAME__-migrate
+    restart: "no"
+    command: ["pnpm", "db:migrate"]
+    environment:
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD}@postgres:5432/app_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+    container_name: __PROJECT_NAME__-app
+    restart: unless-stopped
+    # 只绑回环：公网唯一入口是 nginx 反代（TRUST_PROXY 语义的安全前提）
+    ports:
+      - "127.0.0.1:__PORT__:__PORT__"
+    environment:
+      APP_URL: ${APP_URL:?set APP_URL}
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD}@postgres:5432/app_db
+      TRUST_PROXY: direct
+      PORT: __PORT__
+      QUEUE_CONCURRENCY: 3
+      PGPOOL_MAX: 10
+      # 出站稳定性（AIWD Stack 运维实证）
+      NODE_OPTIONS: "--dns-result-order=ipv4first --no-network-family-autoselection"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:__PORT__/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  pgdata-prod:

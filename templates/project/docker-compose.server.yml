@@ -1,0 +1,27 @@
+# server 形态：宿主机已有 PostgreSQL（宝塔/自装），仅应用容器接入。
+# DATABASE_URL 指向宿主机 PG（host.docker.internal 或内网地址）。
+services:
+  app:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+    container_name: __PROJECT_NAME__-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:__PORT__:__PORT__"
+    environment:
+      APP_URL: ${APP_URL:?set APP_URL}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+      TRUST_PROXY: nginx
+      PORT: __PORT__
+      QUEUE_CONCURRENCY: 3
+      PGPOOL_MAX: 10
+      NODE_OPTIONS: "--dns-result-order=ipv4first --no-network-family-autoselection"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:__PORT__/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
