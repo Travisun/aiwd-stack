@@ -34,7 +34,7 @@ pnpm dev                        # http://localhost:<PORT>
 3. 定领域模块：`src/lib/<domain>/`（types 客户端安全 / queries server-only / 纯函数资产 + vitest）。
 4. 定 API：`src/app/api/`（withApi + parseWith + ok/AppError）。
 5. 若有长任务：`core/queue.ts` 加 JobPayloads 类型 → `core/workers.ts` 注册 → `core/events.ts` 加事件 → `core/sinks.ts` 加幂等 sink。
-6. 定 UI：`globals.css` 换 token（oklch 明暗两套）→ `components/ui/` 调原语。
+6. 定 UI：默认设计系统「暖纸感编辑风」已内置（全套 oklch token + `components/ui/` 原语 14 件 + 主题切换），开箱即用；要换风格时改 `globals.css` 的 token（明暗两套）与 `components/ui/` 微调，**不改页面**。
 7. 同步文档：`docs/architecture.md` 与 `docs/api.md` 模板随实现更新。
 8. 跑三张审计清单自查，然后才谈功能迭代。
 

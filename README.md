@@ -35,6 +35,7 @@ pnpm dev                    # http://localhost:3000
 - API 契约层（withApi + Zod + 统一错误出口）
 - 安全默认（SSRF 防护 / IP 桶限流 / 安全响应头 / 回环绑定）
 - SEO / GEO 内建（sitemap / robots / llms.txt / JSON-LD / IndexNow）
+- **默认 UI 设计系统「暖纸感编辑风」**（全套 oklch token + shadcn 风格原语 14 件 + 主题切换，开箱即用）
 - Docker 三形态（dev / server / prod 自包含）+ 健康探针
 - 版本化发版脚本（git tag 即发布审计日志）
 - 三张审计清单（每页 SEO/GEO 审计 · Apple Design UI 审计 · 交付验收）

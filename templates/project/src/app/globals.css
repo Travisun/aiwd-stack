@@ -1,74 +1,278 @@
 @import "tailwindcss" source(none);
-@source "../src";
+@import "@fontsource-variable/inter";
+
+/* 扫描白名单：source(none) 关闭自动探测，只扫 src/ 真源码。
+   类名一律只写在 src 内，否则会被白名单漏扫（死规则/漏规则二选一，都不要）。 */
+@source "../../src/**/*.{js,ts,jsx,tsx,md,mdx}";
+
+/* next-themes 用 .dark 类切主题 —— Tailwind v4 必须显式声明类模式 dark 变体，
+   否则 dark: 默认跟随系统 prefers-color-scheme，与主题类脱节 */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
- * Design Token 层（docs/05 §3）：明暗两套 oklch，改主题 = 改 token，不改组件。
- * 纪律：圆角只用 --radius 档位；卡片靠 1px 细边框，浮层才用 --shadow-float；
- * 状态色单源 --success/--warning/--destructive；数字展示 tabular-nums。
- */
+/* ============================================================
+   AIWD Stack 默认设计系统 — 「暖纸感编辑风」（mcp.so 同款，oklch 原值）：
+   - 浅色 = 暖沙色调中性主题（hue 75 sand），主按钮墨黑，全站近乎无彩色；
+   - 暗色 = 纯 neutral 灰阶（#0A0A0A 底 + #262626 边框）；
+   - --radius 0.625rem（10px），卡片靠 1px 低对比细边框分层，阴影极轻；
+   - 彩色只出现在状态徽章（success/warning/destructive）与 hero 渐变光斑。
+   Token 纪律见 docs/05-frontend.md §3；改主题 = 改这里的 token，不改组件。
+   ============================================================ */
 :root {
-  --background: oklch(0.98 0.01 75);
-  --foreground: oklch(0.22 0.02 75);
-  --muted: oklch(0.94 0.01 75);
-  --muted-foreground: oklch(0.45 0.02 75);
-  --border: oklch(0.88 0.01 75);
-  --primary: oklch(0.55 0.18 260);
-  --primary-foreground: oklch(0.99 0 0);
-  --success: oklch(0.65 0.17 150);
-  --warning: oklch(0.75 0.15 85);
-  --destructive: oklch(0.6 0.2 25);
   --radius: 0.625rem;
-  --shadow-float: 0 8px 30px oklch(0 0 0 / 0.08);
+  /* 暖象牙白页面背景 */
+  --background: oklch(97.7% 0.004 75);
+  /* 卡片比背景亮半档（FCFBF6） */
+  --card: oklch(98.8% 0.003 75);
+  --card-foreground: oklch(27.5% 0.007 60);
+  --popover: oklch(98.8% 0.003 75);
+  --popover-foreground: oklch(27.5% 0.007 60);
+  /* 暖深灰墨色正文（34322C） */
+  --foreground: oklch(27.5% 0.007 60);
+  /* 主按钮 = 近黑墨色（282622） */
+  --primary: oklch(22% 0.005 60);
+  --primary-foreground: oklch(98.5% 0 0);
+  --primary-disabled: oklch(80% 0.005 60);
+  /* 次级背景 / hover / 标签底色（EFEDE3） */
+  --secondary: oklch(94.8% 0.006 75);
+  --secondary-foreground: oklch(27.5% 0.007 60);
+  --muted: oklch(94.8% 0.006 75);
+  --muted-foreground: oklch(50% 0.005 60);
+  --accent: oklch(94.8% 0.006 75);
+  --accent-foreground: oklch(27.5% 0.007 60);
+  --destructive: oklch(57.7% 0.245 27.325);
+  --destructive-foreground: oklch(98.5% 0 0);
+  /* 状态色（徽章与图形着色单源） */
+  --success: oklch(60% 0.14 150);
+  --warning: oklch(66% 0.14 70);
+  /* 低对比暖灰边框（E5E3D9） */
+  --border: oklch(90.8% 0.005 75);
+  --input: oklch(90.8% 0.005 75);
+  --ring: oklch(70.8% 0 0);
+  /* 链接色：默认态保持无彩色高级感，正文链接用下划线 + 前景色；
+     显式外链（文档/标准引用）走 ocean 靛蓝点缀 */
+  --link: oklch(50% 0.17 258);
+  /* 交互面（ghost hover / list item hover） */
+  --hover: oklch(93% 0.006 75);
+  /* 阴影纪律：卡片不加大阴影，仅浮层用「1px 细线 + 大而柔弥散」两层结构 */
+  --shadow-card: 0 1px 2px oklch(0% 0 0 / 0.04);
+  --shadow-float: 0 1px 2px oklch(0% 0 0 / 0.04), 0 8px 24px -6px oklch(0% 0 0 / 0.12);
+  --shadow-focus: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent);
 }
 
 .dark {
-  --background: oklch(0.17 0.005 260);
-  --foreground: oklch(0.93 0.005 260);
-  --muted: oklch(0.23 0.008 260);
-  --muted-foreground: oklch(0.62 0.008 260);
-  --border: oklch(0.3 0.008 260);
-  --primary: oklch(0.7 0.16 260);
-  --primary-foreground: oklch(0.15 0.01 260);
-  --success: oklch(0.72 0.15 150);
-  --warning: oklch(0.8 0.14 85);
-  --destructive: oklch(0.68 0.18 25);
+  /* 纯 neutral 灰阶（#0A0A0A），零色偏 */
+  --background: oklch(14.5% 0 0);
+  --card: oklch(17.5% 0 0);
+  --card-foreground: oklch(98.5% 0 0);
+  --popover: oklch(17.5% 0 0);
+  --popover-foreground: oklch(98.5% 0 0);
+  --foreground: oklch(98.5% 0 0);
+  /* 暗色主按钮反转为浅色 */
+  --primary: oklch(98.5% 0 0);
+  --primary-foreground: oklch(14.5% 0 0);
+  --primary-disabled: oklch(35% 0 0);
+  --secondary: oklch(22% 0 0);
+  --secondary-foreground: oklch(98.5% 0 0);
+  --muted: oklch(22% 0 0);
+  --muted-foreground: oklch(70.8% 0 0);
+  --accent: oklch(24% 0 0);
+  --accent-foreground: oklch(98.5% 0 0);
+  --destructive: oklch(63% 0.2 25);
+  --destructive-foreground: oklch(98.5% 0 0);
+  --success: oklch(72% 0.15 150);
+  --warning: oklch(78% 0.14 80);
+  --border: oklch(26.9% 0 0);
+  --input: oklch(26.9% 0 0);
+  --ring: oklch(43.9% 0 0);
+  --link: oklch(72% 0.13 258);
+  --hover: oklch(22% 0 0);
+  --shadow-card: 0 1px 2px oklch(0% 0 0 / 0.2);
+  --shadow-float: 0 1px 2px oklch(0% 0 0 / 0.3), 0 8px 24px -6px oklch(0% 0 0 / 0.5);
+  --shadow-focus: 0 0 0 3px color-mix(in srgb, var(--ring) 40%, transparent);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --color-destructive: var(--destructive);
-  --radius-base: var(--radius);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  /* 圆角档位（--radius 10px 基准，四档映射 shadcn 惯例） */
   --radius-sm: calc(var(--radius) - 4px);
-  --radius-lg: calc(var(--radius) + 4px);
-  --radius-xl: calc(var(--radius) + 8px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: "Inter Variable", -apple-system, system-ui, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+}
+
+/* 滚动条常驻槽位：长/短页面切换时滚动条出现/消失会让居中内容左右跳动 */
+html {
+  scrollbar-gutter: stable;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
-.tabular-nums-mono {
-  font-variant-numeric: tabular-nums;
-  font-family: ui-monospace, "SF Mono", monospace;
+/* ---- hero 装饰层 ----------------------------------------------
+   点阵纹理：22px 网格 radial-gradient，currentColor 控制深浅色适配 */
+.dot-grid {
+  background-image: radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0);
+  background-size: 22px 22px;
 }
 
+/* 渐变光斑：蓝→紫白→紫罗兰，径向 mask 淡出；暗色模式透明度由消费方降低 */
+.glow-orb {
+  background: linear-gradient(90deg, #a3bfff 0%, #edf0ff 49%, #7765ec 100%);
+  mask-image: radial-gradient(#000, transparent 72%);
+  -webkit-mask-image: radial-gradient(#000, transparent 72%);
+}
+
+/* 慢速环境漂移动画（尊重 prefers-reduced-motion） */
+@keyframes drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(24px, -18px) scale(1.05); }
+}
+@keyframes drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-20px, 14px) scale(0.97); }
+}
+.animate-drift-a { animation: drift-a 14s ease-in-out infinite; }
+.animate-drift-b { animation: drift-b 18s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .animate-drift-a,
+  .animate-drift-b {
+    animation: none;
   }
+}
+
+/* 微步文案淡入 */
+@keyframes micro-fade-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-micro-fade { animation: micro-fade-in 0.45s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-micro-fade {
+    animation: none;
+  }
+}
+
+/* 等宽 tabular 数字：分数/指标列对齐 */
+.tabular-nums-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 长文正文排版（.post-body，替代 @tailwindcss/typography 依赖） ---- */
+.post-body {
+  color: var(--foreground);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.post-body > * + * {
+  margin-top: 1em;
+}
+.post-body h2 {
+  margin-top: 2.2em;
+  font-size: 1.35em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.post-body h3 {
+  margin-top: 1.8em;
+  font-size: 1.12em;
+  font-weight: 600;
+}
+.post-body p, .post-body li {
+  color: var(--muted-foreground);
+}
+.post-body strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.post-body a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.post-body ul, .post-body ol {
+  padding-left: 1.4em;
+}
+.post-body ul { list-style: disc; }
+.post-body ol { list-style: decimal; }
+.post-body li + li { margin-top: 0.4em; }
+.post-body li::marker { color: var(--muted-foreground); }
+.post-body blockquote {
+  border-left: 3px solid var(--border);
+  padding: 0.2em 0 0.2em 1em;
+  font-style: italic;
+}
+.post-body code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--secondary);
+  border-radius: 4px;
+  padding: 0.15em 0.4em;
+  color: var(--foreground);
+}
+.post-body pre {
+  overflow-x: auto;
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1em 1.2em;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.post-body pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+.post-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  display: block;
+  overflow-x: auto;
+}
+.post-body th, .post-body td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.8em;
+  text-align: left;
+  vertical-align: top;
+}
+.post-body th {
+  background: var(--secondary);
+  font-weight: 600;
+  color: var(--foreground);
+}
+.post-body hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2em 0;
 }

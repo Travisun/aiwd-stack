@@ -33,6 +33,12 @@ fi
 
 chmod +x "${TARGET_PATH}/scripts/deploy-remote.sh"
 
+# 创建本地 .env（.env.example 即默认可用的本地值；生产另行覆盖）
+if [[ ! -f "${TARGET_PATH}/.env" ]]; then
+  cp "${TARGET_PATH}/.env.example" "${TARGET_PATH}/.env"
+  echo "[init] created .env from .env.example (local defaults)"
+fi
+
 # 生成 lockfile：Dockerfile 的 COPY pnpm-lock.yaml 与 --frozen-lockfile 依赖它
 # （没有 lockfile 的 docker build 必失败 —— 单一事实源：依赖图一旦定下即入库）
 cd "${TARGET_PATH}"

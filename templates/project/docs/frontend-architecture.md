@@ -16,12 +16,19 @@
 - 客户端组件 import 服务端模块会把 Node 图拖进浏览器 bundle → 打包 panic。
 - server-only 取数收口 queries.ts（带 `import "server-only"`）。
 
-## 3. 主题与 token
+## 3. 主题与 token（默认设计系统：暖纸感编辑风）
 
+- **默认设计系统已内置**：globals.css 携带完整「暖纸感编辑风」token（mcp.so 同款 oklch 原值）
+  与 `components/ui/` 全套原语（button/card/badge/input/tabs/dialog/tooltip/dropdown-menu/
+  separator/skeleton/spinner/empty-state/table/toaster），开箱即用，无需 shadcn init。
+- 设计语言：浅色暖沙中性主题（hue 75 sand）+ 墨黑主按钮，全站近乎无彩色；
+  暗色纯 neutral 灰阶；彩色只出现在状态徽章与 hero 渐变光斑。
 - Tailwind v4：globals.css `@import "tailwindcss" source(none)` + `@source` 白名单 + `@custom-variant dark`。
-- Token：明暗两套 oklch 全量（见 globals.css）；改主题 = 改 token，不改组件。
-- `--radius: 0.625rem` 四档映射；阴影纪律=卡片靠 1px 细边框，浮层才用 `--shadow-float`；状态色 --success/--warning/--destructive 单源。
-- 数字展示一律 `tabular-nums-mono`；装饰动效 `prefers-reduced-motion` 关停。
+- Token：明暗两套 oklch 全量；改主题 = 改 token，不改组件。
+- `--radius: 0.625rem` 四档映射；阴影纪律=卡片靠 1px 细边框（--shadow-card 极轻），浮层才用 `--shadow-float`；状态色 --success/--warning/--destructive 单源。
+- 数字展示一律 `tabular-nums-mono`；长文排版用 `.post-body`（替代 typography 依赖）；
+  装饰（.dot-grid/.glow-orb/.animate-drift-*）在 `prefers-reduced-motion` 下关停。
+- 主题切换：next-themes（.dark 类模式），`components/shell/theme-toggle.tsx` 开箱可用。
 
 ## 4. Cookie 同意（若引入持久化偏好）
 

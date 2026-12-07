@@ -32,6 +32,9 @@ function auditCssFile(p, lines) {
 function auditLine(p, line, ln, context) {
   const loc = `${p}:${ln}`;
   const isTsx = extname(p) === ".tsx" || extname(p) === ".ts";
+  // globals.css 是 token 单源（圆角/阴影/色值的定义源头），豁免 D1/D2/D4 反模式检查；
+  // 其他自定义 CSS 仍受约束。D3（keyframes 无 reduced-motion 防护）对所有 CSS 生效。
+  const isTokenLayer = p.endsWith("globals.css");
 
   // D4/C4 token 纪律：TSX 中硬编码 hex / rgb 颜色（token 层 globals.css 豁免）
   if (isTsx) {
@@ -42,13 +45,13 @@ function auditLine(p, line, ln, context) {
     }
   }
 
-  // D2 圆角档位：非 token 圆角（CSS 语法与 TSX 内联 camelCase 都查）
-  if (/border-radius:\s*\d/.test(line) || /borderRadius:\s*\d/.test(line)) {
+  // D2 圆角档位：非 token 圆角（CSS 语法与 TSX 内联 camelCase 都查；token 层豁免）
+  if (!isTokenLayer && (/border-radius:\s*\d/.test(line) || (isTsx && /borderRadius:\s*\d/.test(line)))) {
     push("warn", "D2", loc, "border-radius 硬编码（应用 --radius 档位）");
   }
 
-  // D1 阴影纪律：自定义 box-shadow（应走 --shadow-float，仅浮层）
-  if (/box-shadow:/.test(line) && !/var\(--shadow/.test(line)) {
+  // D1 阴影纪律：自定义 box-shadow（应走 --shadow-float，仅浮层；token 层豁免）
+  if (!isTokenLayer && /box-shadow:/.test(line) && !/var\(--shadow/.test(line)) {
     push("warn", "D1", loc, "自定义 box-shadow（浮层才允许，且应走 token）");
   }
   if (isTsx && /boxShadow:\s*["'`]/.test(line) && !/shadow-float/.test(line)) {

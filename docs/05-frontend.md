@@ -20,19 +20,21 @@
 | 层 | 选型 | 定制方式 |
 |---|---|---|
 | 原子样式 | Tailwind CSS v4 | `globals.css`：`@import "tailwindcss" source(none)` + `@source` 白名单（只扫 src/）+ `@custom-variant dark` |
-| Design Token | oklch 变量（`--background/--foreground/--primary/--radius/--success/--warning/--destructive`） | 明暗两套 token 全部走 oklch；改主题 = 改 token，不改组件 |
-| 组件原语 | shadcn 风格（Radix + CVA） | `components/ui/` 本地持有、可自由改，不追上游版本 |
+| Design Token | oklch 变量（全套 shadcn 语义 + `--radius/--success/--warning/--destructive/--shadow-card/--shadow-float/--shadow-focus`） | **默认内置「暖纸感编辑风」**（浅色暖沙 hue 75 + 墨黑主按钮，暗色纯 neutral；mcp.so 同款 token 原值）——改主题 = 改 token，不改组件 |
+| 组件原语 | shadcn 风格（Radix + CVA），模板已全套内置 | `components/ui/` 本地持有、可自由改，不追上游版本 |
 | 图标 | lucide-react | 统一 stroke-width |
-| 主题切换 | next-themes | class 策略 |
-| Toast | sonner | 统一出口 |
-| 字体 | @fontsource-variable（本地自托管，禁外链 Google Fonts） | 数字展示一律 `tabular-nums-mono` |
+| 主题切换 | next-themes（.dark 类模式，shell/theme-toggle 开箱可用） | class 策略 |
+| Toast | sonner（toaster 宿主已挂根布局） | 统一出口 |
+| 字体 | @fontsource-variable/inter（本地自托管，禁外链 Google Fonts） | 数字展示一律 `tabular-nums-mono` |
 
 **Token 纪律：**
 
 - `--radius: 0.625rem`（10px 基准）向下映射四档；全站圆角只用 token 档位。
-- 阴影纪律：卡片靠 1px 细边框，仅浮层（dialog/popover）用 `--shadow-float`。
+- 阴影纪律：卡片靠 1px 细边框（`--shadow-card` 极轻），仅浮层用 `--shadow-float`。
 - 状态色单源：分数环/徽章/告警一律消费 `--success/--warning/--destructive`，禁止散落硬编码色值。
-- 动效装饰（点阵/光斑）必须在 `prefers-reduced-motion` 下关停。
+- 彩色克制：全站近乎无彩色，彩色只出现在状态徽章与 hero 渐变光斑（.glow-orb）。
+- 动效装饰（点阵/光斑/漂移）必须在 `prefers-reduced-motion` 下关停。
+- 长文排版用 `.post-body`（替代 @tailwindcss/typography 依赖）。
 
 ## 4. 页面形态清单
 
